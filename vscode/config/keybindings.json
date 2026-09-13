@@ -494,13 +494,25 @@
     {
         "key": "ctrl+j",
         "command": "workbench.action.focusNextGroup",
-        "when": "!sideBarFocus && !terminalFocus && !referenceSearchVisible && !suggestWidgetVisible && !inQuickOpen && neovim.mode != 'cmdline_normal'"
+        "when": "!sideBarFocus && !terminalFocus && !referenceSearchVisible && !suggestWidgetVisible && !inQuickOpen && neovim.mode != 'cmdline_normal' && !sideBySideEditorActive"
+    },
+    // 当前编辑器组分屏时，则切换焦点另一边
+    {
+        "key": "ctrl+j",
+        "command": "workbench.action.focusOtherSideEditor",
+        "when": "!sideBarFocus && !terminalFocus && !referenceSearchVisible && !suggestWidgetVisible && !inQuickOpen && neovim.mode != 'cmdline_normal' && sideBySideEditorActive"
     },
     // 侧边栏未聚焦且终端未聚焦且 neovim.mode != cmdline_normal 时，则切换焦点到上一个编辑器组
     {
         "key": "ctrl+k",
         "command": "workbench.action.focusPreviousGroup",
-        "when": "!sideBarFocus && !terminalFocus && !referenceSearchVisible && !suggestWidgetVisible && !inQuickOpen && neovim.mode != 'cmdline_normal'"
+        "when": "!sideBarFocus && !terminalFocus && !referenceSearchVisible && !suggestWidgetVisible && !inQuickOpen && neovim.mode != 'cmdline_normal' && !sideBySideEditorActive"
+    },
+    // 当前编辑器组分屏时，则切换焦点另一边
+    {
+        "key": "ctrl+k",
+        "command": "workbench.action.focusOtherSideEditor",
+        "when": "!sideBarFocus && !terminalFocus && !referenceSearchVisible && !suggestWidgetVisible && !inQuickOpen && neovim.mode != 'cmdline_normal' && sideBySideEditorActive"
     },
     // 分屏到左侧
     {
@@ -522,17 +534,6 @@
         "key": "ctrl+s k",
         "command": "workbench.action.splitEditorUp"
     },
-    {
-        "key": "ctrl+k ctrl+m",
-        "command": "-workbench.action.toggleMaximizeEditorGroup",
-        "when": "maximizedEditorGroup || multipleEditorGroups"
-    },
-    // 最大化当前编辑器
-    {
-        "key": "ctrl+s ctrl+m",
-        "command": "workbench.action.toggleMaximizeEditorGroup",
-        "when": "maximizedEditorGroup || multipleEditorGroups"
-    },
     // 移动当前编辑器到左侧编辑器组
     {
         "key": "ctrl+s ctrl+h",
@@ -552,6 +553,27 @@
     {
         "key": "ctrl+s ctrl+k",
         "command": "workbench.action.moveEditorToAboveGroup"
+    },
+    {
+        "key": "ctrl+k ctrl+m",
+        "command": "-workbench.action.toggleMaximizeEditorGroup",
+        "when": "maximizedEditorGroup || multipleEditorGroups"
+    },
+    // 最大化当前编辑器
+    {
+        "key": "ctrl+s ctrl+m",
+        "command": "workbench.action.toggleMaximizeEditorGroup",
+        "when": "maximizedEditorGroup || multipleEditorGroups"
+    },
+    // 在当前编辑器组分屏
+    {
+        "key": "ctrl+s ctrl+s",
+        "command": "workbench.action.toggleSplitEditorInGroup"
+    },
+    // 切换当前编辑器组分屏布局
+    {
+        "key": "ctrl+s ctrl+t",
+        "command": "workbench.action.toggleSplitEditorInGroupLayout"
     },
 
     {

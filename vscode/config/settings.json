@@ -341,6 +341,7 @@
     "workbench.colorTheme": "Catppuccin Macchiato",
     "workbench.editor.focusRecentEditorAfterClose": false,
     "workbench.editor.navigationScope": "editorGroup",
+    "workbench.editor.useModal": "off",
     "workbench.editor.wrapTabs": true,
     "workbench.editorAssociations": {
         "*.gif": "cweijan.officeViewer",
