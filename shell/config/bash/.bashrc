@@ -159,58 +159,97 @@ unset HISTTIMEFORMAT
 [[ -z "$HISTFILE" ]] && HISTFILE="$HOME/.bash_history"
 HISTSIZE=50000
 
-LAST_COMMAND=""
-# This will run before any command is executed.
-function preexec() {
-    if [[ -z "$AT_PROMPT" ]]; then
-        return
-    else
-        unset AT_PROMPT
-    fi
+# ============================================================
+# Bash preexec / precmd 模拟（zsh 风格）
+# 行为：
+#   - 每条命令行执行前由 DEBUG trap 捕获（preexec）。
+#   - 下一个提示符出现前，若上一条命令成功，
+#     将其从 $HISTFILE 去重并追加到末尾。
+#   - 保留 $? 不被 trap 破坏，并兼容已有的 PROMPT_COMMAND。
+# ============================================================
 
+LAST_COMMAND=""
+FIRST_PROMPT=1
+
+# 保存原始 PROMPT_COMMAND；仅在它还不是我们接管的值时保存，
+# 避免反复 source 时把 "_precmd" 自己保存进原始值里造成递归。
+if [[ "$PROMPT_COMMAND" != "_precmd" ]]; then
+    _ORIG_PROMPT_COMMAND="$PROMPT_COMMAND"
+fi
+
+# ---------- preexec：DEBUG trap 触发 ----------
+_preexec() {
+    # 关键：必须在第一行捕获进入时的 $?，并在每条返回路径上恢复
+    local ret=$?
+
+    # 不在提示符处（复合命令内部）→ 直接返回，不污染状态
+    [[ -z "$AT_PROMPT" ]] && return $ret
+
+    unset AT_PROMPT
+
+    # 用户直接回车（无实际命令）时 BASH_COMMAND 会是 PROMPT_COMMAND
     if [[ "$BASH_COMMAND" == "$PROMPT_COMMAND" ]]; then
         LAST_COMMAND=""
-        return
-    else
-        LASTHIST=$(history 1 | sed 's/^\s*[0-9]*\s*//')
-        LAST_COMMAND=$LASTHIST
+        return $ret
     fi
+
+    # 捕获历史中的当前命令行
+    # HISTTIMEFORMAT='' 防止设置了时间戳格式时污染输出
+    # builtin 确保用内建 history 而不是外部命令
+    local hist
+    hist=$(HISTTIMEFORMAT='' builtin history 1) || return $ret
+
+    # 依次剥离：前导空白 → 历史编号 → 编号后的空白
+    hist=${hist#"${hist%%[![:space:]]*}"}
+    hist=${hist#"${hist%%[!0-9]*}"}
+    hist=${hist#"${hist%%[![:space:]]*}"}
+
+    LAST_COMMAND=$hist
+    return $ret
 }
-trap "preexec" DEBUG
 
-# Don't record history to $HISTFILE when the window is closed
-trap "unset HISTFILE; exit" EXIT
+# ---------- precmd：PROMPT_COMMAND 触发 ----------
+_precmd() {
+    local ret=$?   # 捕获 _preexec 恢复好的用户命令退出状态
 
-# This will run after the execution of the previous full command line.  We don't
-# want it PostCommand to execute when first starting a bash session (i.e., at
-# the first prompt).
-FIRST_PROMPT=1
-function precmd() {
-    if (($? == 0)); then
-        is_succeeded=1
-    else
-        is_succeeded=0
-    fi
-
-    AT_PROMPT=1
     if [[ -n "$FIRST_PROMPT" ]]; then
         unset FIRST_PROMPT
-        return
-    fi
+    elif ((ret == 0)); then
+        local cmd=$LAST_COMMAND
 
-    if ((is_succeeded)); then
-        LASTHIST=${LAST_COMMAND%%$'\n'}
-        LASTHIST=${LASTHIST#"${LASTHIST%%[![:space:]]*}"}
-        LASTHIST=${LASTHIST%"${LASTHIST##*[![:space:]]}"}
-        if [[ -n "$LASTHIST" ]]; then
-            LASTHIST=${LASTHIST//\\//}
-            LASTHIST_SED=$(<<<"$LASTHIST" sed -e 's`[][\\/.*^$]`\\&`g')
-            sed -i "{/^${LASTHIST_SED}$/d;}" "$HISTFILE"
-            echo "$LASTHIST" >>"$HISTFILE"
+        # 修剪前后空白
+        cmd=${cmd#"${cmd%%[![:space:]]*}"}
+        cmd=${cmd%"${cmd##*[![:space:]]}"}
+
+        # 需要非空命令、有效的 HISTFILE、以及可用的临时文件
+        if [[ -n "$cmd" && -n "$HISTFILE" && -f "$HISTFILE" ]]; then
+            local tmp
+            if tmp=$(mktemp 2>/dev/null); then
+                # 删除历史文件中所有与当前命令完全相同的行
+                grep -Fvx -- "$cmd" "$HISTFILE" > "$tmp"
+                mv "$tmp" "$HISTFILE"
+                # 将当前命令追加到末尾
+                printf '%s\n' "$cmd" >> "$HISTFILE"
+            fi
         fi
     fi
+
+    # 兼容用户已有的 PROMPT_COMMAND
+    # 先恢复 $? 让它看到用户命令的退出状态，再 eval
+    if [[ -n "$_ORIG_PROMPT_COMMAND" ]]; then
+        (exit $ret)
+        eval "$_ORIG_PROMPT_COMMAND"
+    fi
+
+    # 关键：AT_PROMPT=1 必须是 _precmd 的最后一条命令
+    # 否则其后任何命令都会触发 _preexec 误捕获
+    AT_PROMPT=1
 }
-PROMPT_COMMAND="precmd"
+
+# ---------- 安装 ----------
+trap '_preexec' DEBUG
+trap 'unset HISTFILE' EXIT
+PROMPT_COMMAND="_precmd"
 
 # ╭───────────────────╮
 # │ Command Line Tool │
@@ -226,11 +265,11 @@ PROMPT_COMMAND="precmd"
 
 if [[ -x "$(command -v mamba)" ]]; then
     if ((is_windows)); then
-        # https://github.com/zou-group/textgrad/issues/139
-        export PYTHONUTF8=1
-
         CONDA_EXE="$HOME/scoop/apps/mambaforge/current/Scripts/conda.exe"
         if [[ -f "$CONDA_EXE" ]]; then
+            # https://github.com/zou-group/textgrad/issues/139
+            export PYTHONUTF8=1
+
             eval "$("$CONDA_EXE" "shell.bash" "hook")"
         fi
         MAMBA_SH="$HOME/scoop/apps/mambaforge/current/etc/profile.d/mamba.sh"
@@ -319,21 +358,3 @@ if [[ -x "$(command -v yazi)" ]]; then
 fi
 
 # ╰─────────────────────────────────────────────────── yazi ─╯
-
-# ╭─ zellij ─────────────────────────────────────────────────╮
-
-if [[ -x "$(command -v zellij)" ]]; then
-    alias z=zellij
-    alias Z="zellij attach -c default"
-
-    if ((is_wsl)); then
-        if [[ ! -d "$HOME/.config/zellij" ]]; then
-            if [[ ! -d "$HOME/.config" ]]; then
-                mkdir -p "$HOME/.config"
-            fi
-            ln -s "$userprofile/.config/zellij" "$HOME/.config/zellij"
-        fi
-    fi
-fi
-
-# ╰───────────────────────────────────────────────── zellij ─╯
