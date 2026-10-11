@@ -68,24 +68,40 @@ return {
             local map = require("mini.map")
             map.setup(opts)
 
-            if vim.g.minimap == nil then
-                vim.g.minimap = true
-            end
+            local auto_hide = true
+            if auto_hide then
+                local auto_hide_timer = vim.uv.new_timer()
+                vim.api.nvim_create_autocmd("CursorMoved", {
+                    callback = function(args)
+                        if vim.b[args.buf].minimap_disable or not require("utils").get_setting_condition("minimap") then
+                            return
+                        end
 
-            local function open_map()
-                if require("utils").get_setting_condition("minimap") then
-                    vim.schedule(function() map.open() end)
-                else
-                    vim.schedule(function() map.close() end)
+                        auto_hide_timer:stop()
+                        map.open()
+                        auto_hide_timer:start(500, 0, vim.schedule_wrap(function()
+                            auto_hide_timer:stop()
+                            map.close()
+                        end))
+                    end,
+                    group = vim.api.nvim_create_augroup("MiniMapAutoHide", { clear = true }),
+                })
+            else
+                local function open_map()
+                    if require("utils").get_setting_condition("minimap") then
+                        vim.schedule(function() map.open() end)
+                    else
+                        vim.schedule(function() map.close() end)
+                    end
                 end
-            end
 
-            open_map()
-            vim.api.nvim_create_autocmd("BufEnter", {
-                callback = open_map,
-                desc = "Auto open minimap",
-                group = vim.api.nvim_create_augroup("MiniMapAutoOpen", { clear = true }),
-            })
+                open_map()
+                vim.api.nvim_create_autocmd("BufEnter", {
+                    callback = open_map,
+                    desc = "Auto open minimap",
+                    group = vim.api.nvim_create_augroup("MiniMapAutoOpen", { clear = true }),
+                })
+            end
         end,
         event = {
             "User IceLoad",

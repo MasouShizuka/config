@@ -460,10 +460,6 @@ return {
         config = function(_, opts)
             require("auto-save").setup(opts)
 
-            if vim.g.autosave == nil then
-                vim.g.autosave = true
-            end
-
             local utils = require("utils")
 
             local trailspace_interval = 3
