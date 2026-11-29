@@ -1,131 +1,122 @@
-﻿<TablacusExplorer><All Key="$3f,Ctrl+R" Type="Tabs">Refresh</All><All Key="$57" Type="JavaScript">ToggleFullscreen();</All><All Key="$200f,Ctrl+L" Type="Tabs">Next tab</All><All Key="$300f,Ctrl+H" Type="Tabs">Previous tab</All><List Key="$e" Type="Tabs">Up</List><List Key="Ctrl+W" Type="Tabs">Close tab</List><List Key="$2b" Type="JScript">Ctrl.SelectItem(null, SVSI_DESELECTOTHERS);</List><List Key="$35" Type="Add-ons">Filter Bar</List><List Key="A" Type="Background">.txt</List><List Key="Shift+A" Type="Background">NewFolder</List><List Key="Ctrl+Shift+A" Type="Edit">反向选择(&amp;I)</List><List Key="C" Type="Context">copy</List><List Key="X" Type="Context">cut</List><List Key="P" Type="Background">paste</List><List Key="D" Type="JScript">const Items = await FV.Items(SVGIO_SELECTION | SVGIO_FLAG_VIEWORDER);
-const Count = await Items.Count;
-if (Count) {
-    let nIndex = 0;
-    let selectedIndex = await api.SendMessage(FV.hwndList, LVM_GETNEXTITEM, -1, LVIS_SELECTED);
-    if (selectedIndex &gt; 0) {
-        nIndex = selectedIndex - 1;
+﻿<TablacusExplorer><All Key="$3f,Ctrl+R" Type="Tabs">Refresh</All><All Key="$57" Type="JavaScript">ToggleFullscreen();</All><All Key="$200f,Ctrl+L" Type="Tabs">Next tab</All><All Key="$300f,Ctrl+H" Type="Tabs">Previous tab</All><List Key="$e" Type="Tabs">Up</List><List Key="Ctrl+W" Type="Tabs">Close tab</List><List Key="$2b" Type="JScript">FV.SelectItem(null, SVSI_DESELECTOTHERS);</List><List Key="$35" Type="Add-ons">Filter Bar</List><List Key="A" Type="Background">.txt</List><List Key="Shift+A" Type="Background">NewFolder</List><List Key="Ctrl+Shift+A" Type="Edit">反向选择(&amp;I)</List><List Key="C" Type="Context">copy</List><List Key="X" Type="Context">cut</List><List Key="P" Type="Background">paste</List><List Key="D" Type="JScript">const FV0 = FV;
+const Items = FV0.Items(SVGIO_SELECTION | SVGIO_FLAG_VIEWORDER);
+if (Items.Count) {
+    const selected = {};
+    let i = -1;
+    let first = -1;
+    while ((i = api.SendMessage(FV0.hwndList, LVM_GETNEXTITEM, i, LVIS_SELECTED)) &gt;= 0) {
+        selected[i] = true;
+        if (first &lt; 0) first = i;
+    }
+    let focusIndex = -1;
+    if (first &gt; 0) {
+        focusIndex = first - 1;
     } else {
-        nIndex = selectedIndex + 1;
-        while (true) {
-            selectedIndex = await api.SendMessage(FV.hwndList, LVM_GETNEXTITEM, selectedIndex, LVIS_SELECTED);
-            if (selectedIndex == -1 || nIndex &lt; selectedIndex) {
+        const count = FV0.ItemCount(SVGIO_ALLVIEW);
+        for (let j = 1; j &lt; count; ++j) {
+            if (!selected[j]) {
+                focusIndex = j;
                 break;
             }
-            nIndex = selectedIndex + 1;
         }
     }
-
-    const hMenu = await api.CreatePopupMenu();
-    const ContextMenu = await api.ContextMenu(Items, FV);
-    if (ContextMenu) {
-        await ContextMenu.QueryContextMenu(hMenu, 0, 1, 0x7FFF, CMF_DEFAULTONLY);
-        await ContextMenu.InvokeCommand(0, te.hwnd, CommandID_DELETE - 1, null, null, SW_SHOWNORMAL, 0, 0);
+    if (focusIndex &gt;= 0) {
+        FV0.SelectItem(focusIndex, SVSI_SELECT | SVSI_FOCUSED | SVSI_ENSUREVISIBLE | SVSI_DESELECTOTHERS);
     }
-    await api.DestroyMenu(hMenu);
-
-    FV.SelectItem(nIndex, SVSI_SELECT | SVSI_ENSUREVISIBLE | SVSI_FOCUSED | SVSI_DESELECTOTHERS);
-}</List><List Key="S" Type="JScript">const Items = await FV.Items(SVGIO_SELECTION | SVGIO_FLAG_VIEWORDER);
-const Count = await Items.Count;
-if (Count) {
-    let nIndex = 0;
-    let selectedIndex = await api.SendMessage(FV.hwndList, LVM_GETNEXTITEM, -1, LVIS_SELECTED);
-    if (selectedIndex &gt; 0) {
-        nIndex = selectedIndex - 1;
+    InvokeCommand(Items, 0, te.hwnd, "delete", null, null, SW_SHOWNORMAL, 0, 0, FV0, CMF_DEFAULTONLY);
+}</List><List Key="S" Type="JScript">const FV0 = FV;
+const Items = FV0.Items(SVGIO_SELECTION | SVGIO_FLAG_VIEWORDER);
+if (Items.Count) {
+    const selected = {};
+    let i = -1;
+    let first = -1;
+    while ((i = api.SendMessage(FV0.hwndList, LVM_GETNEXTITEM, i, LVIS_SELECTED)) &gt;= 0) {
+        selected[i] = true;
+        if (first &lt; 0) first = i;
+    }
+    let focusIndex = -1;
+    if (first &gt; 0) {
+        focusIndex = first - 1;
     } else {
-        nIndex = selectedIndex + 1;
-        while (true) {
-            selectedIndex = await api.SendMessage(FV.hwndList, LVM_GETNEXTITEM, selectedIndex, LVIS_SELECTED);
-            if (selectedIndex == -1 || nIndex &lt; selectedIndex) {
+        const count = FV0.ItemCount(SVGIO_ALLVIEW);
+        for (let j = 1; j &lt; count; ++j) {
+            if (!selected[j]) {
+                focusIndex = j;
                 break;
             }
-            nIndex = selectedIndex + 1;
         }
     }
-
-    const hMenu = await api.CreatePopupMenu();
-    const ContextMenu = await api.ContextMenu(Items, FV);
-    if (ContextMenu) {
-        await ContextMenu.QueryContextMenu(hMenu, 0, 1, 0x7FFF, CMF_DEFAULTONLY);
-        await ContextMenu.InvokeCommand(0, te.hwnd, "undelete", null, null, SW_SHOWNORMAL, 0, 0);
+    if (focusIndex &gt;= 0) {
+        FV0.SelectItem(focusIndex, SVSI_SELECT | SVSI_FOCUSED | SVSI_ENSUREVISIBLE | SVSI_DESELECTOTHERS);
     }
-    await api.DestroyMenu(hMenu);
-
-    FV.SelectItem(nIndex, SVSI_SELECT | SVSI_ENSUREVISIBLE | SVSI_FOCUSED | SVSI_DESELECTOTHERS);
-}</List><List Key="E" Type="JScript">const current_dir = api.GetDisplayNameOf(FV, SHGDN_FORPARSING);
-const path = (FV.FocusedItem || FV.FolderItem).Path;
-if (api.PathIsDirectory(path)) {
-    // cmd = "wezterm start --cwd " + "\"" + path + "\" -- nvim";
-    cmd = "wt --startingDirectory " + "\"" + path + "\" nvim";
-} else {
-    // cmd = "wezterm start --cwd \"" + current_dir + "\" -- nvim " + "\"" + path + "\"";
-    cmd = "wt --startingDirectory \"" + current_dir + "\" nvim " + "\"" + path + "\"";
+    InvokeCommand(Items, 0, te.hwnd, "undelete", null, null, SW_SHOWNORMAL, 0, 0, FV0, CMF_DEFAULTONLY);
+}</List><List Key="E" Type="JScript">const FV0 = FV;
+const item = FV0.FocusedItem || FV0.FolderItem;
+if (!item) {
+    return S_FALSE;
 }
-api.CreateProcess(cmd, current_dir);</List><List Key="Shift+E" Type="Context">Open with &amp;Code</List><List Key="G" Type="JScript">if (FV.ItemCount(SVGIO_ALLVIEW) &gt; 0) {
-    FV.SelectItem(0, SVSI_SELECT | SVSI_ENSUREVISIBLE | SVSI_FOCUSED | SVSI_DESELECTOTHERS);
-}</List><List Key="Shift+G" Type="JScript">let count = FV.ItemCount(SVGIO_ALLVIEW);
+const currentDir = api.GetDisplayNameOf(FV0, SHGDN_FORPARSING);
+const path = item.Path;
+if (!path) return S_FALSE;
+let cmd;
+if (api.PathIsDirectory(path)) {
+    // cmd = "wezterm start --cwd " + PathQuoteSpaces(path) -- nvim";
+    cmd = "wt --startingDirectory " + PathQuoteSpaces(path) + " nvim";
+} else {
+    // cmd = "wezterm start --cwd " + PathQuoteSpaces(path) + " -- nvim " + "\"" + path + "\"";
+    cmd = "wt --startingDirectory " + PathQuoteSpaces(currentDir) + " nvim " + PathQuoteSpaces(path);
+}
+api.CreateProcess(cmd, currentDir);
+</List><List Key="Shift+E" Type="Context">Open with &amp;Code</List><List Key="G" Type="JScript">const FV0 = FV;
+if (FV0.ItemCount(SVGIO_ALLVIEW) &gt; 0) {
+    FV0.SelectItem(0, SVSI_SELECT | SVSI_FOCUSED | SVSI_DESELECTOTHERS | SVSI_ENSUREVISIBLE);
+}</List><List Key="Shift+G" Type="JScript">const FV0 = FV;
+const count = FV0.ItemCount(SVGIO_ALLVIEW);
 if (count &gt; 0) {
-    FV.SelectItem(count - 1, SVSI_SELECT | SVSI_ENSUREVISIBLE | SVSI_FOCUSED | SVSI_DESELECTOTHERS);
-}</List><List Key="H" Type="Tabs">Back</List><List Key="Shift+H" Type="Tabs">Up</List><List Key="L" Type="Key">{Enter}</List><List Key="Shift+L" Type="Tabs">Forward</List><List Key="J" Type="JScript">let nIndex = FV.GetFocusedItem;
-if (!api.SendMessage(Ctrl.hwndList, LVM_GETITEMSTATE, nIndex, LVIS_SELECTED)) {
-    FV.SelectItem(nIndex, SVSI_SELECT);
-} else {
-    if (nIndex + 1 &lt; FV.ItemCount(SVGIO_ALLVIEW)) {
-        FV.SelectItem(nIndex, SVSI_DESELECT);
-        FV.SelectItem(nIndex + 1, SVSI_SELECT | SVSI_ENSUREVISIBLE | SVSI_FOCUSED);
-        // FV.SelectItem(nIndex + 1, SVSI_SELECT | SVSI_ENSUREVISIBLE | SVSI_FOCUSED | SVSI_DESELECTOTHERS);
-    }
-}</List><List Key="Shift+J" Type="JScript">let nIndex = FV.GetFocusedItem;
-if (!api.SendMessage(Ctrl.hwndList, LVM_GETITEMSTATE, nIndex, LVIS_SELECTED)) {
-    FV.SelectItem(nIndex, SVSI_SELECT);
-} else {
-    nIndex = nIndex + 1;
-    if (nIndex &lt; FV.ItemCount(SVGIO_ALLVIEW)) {
-        FV.SelectItem(nIndex, SVSI_SELECT | SVSI_ENSUREVISIBLE | SVSI_FOCUSED);
-    }
-}</List><List Key="K" Type="JScript">let nIndex = FV.GetFocusedItem;
-if (!api.SendMessage(Ctrl.hwndList, LVM_GETITEMSTATE, nIndex, LVIS_SELECTED)) {
-    FV.SelectItem(nIndex, SVSI_SELECT);
-} else {
-    if (nIndex - 1 &gt;= 0) {
-        FV.SelectItem(nIndex, SVSI_DESELECT);
-        FV.SelectItem(nIndex - 1, SVSI_SELECT | SVSI_ENSUREVISIBLE | SVSI_FOCUSED);
-        // FV.SelectItem(nIndex - 1, SVSI_SELECT | SVSI_ENSUREVISIBLE | SVSI_FOCUSED | SVSI_DESELECTOTHERS);
-    }
-}</List><List Key="Shift+K" Type="JScript">let nIndex = FV.GetFocusedItem;
-if (!api.SendMessage(Ctrl.hwndList, LVM_GETITEMSTATE, nIndex, LVIS_SELECTED)) {
-    FV.SelectItem(nIndex, SVSI_SELECT);
-} else {
-    nIndex = nIndex - 1;
-    if (nIndex &gt;= 0) {
-        FV.SelectItem(nIndex, SVSI_SELECT | SVSI_ENSUREVISIBLE | SVSI_FOCUSED);
-    }
-}</List><List Key="R" Type="Context">rename</List><List Key="Shift+R" Type="Open in new tab">回收站</List><List Key="Shift+S" Type="JScript">const current_dir = api.GetDisplayNameOf(FV, SHGDN_FORPARSING);
-// var cmd = "wezterm start --cwd \"" + current_dir + "\"";
-var cmd = "wt --startingDirectory \"" + current_dir + "\"";
-api.CreateProcess(cmd, current_dir);</List><List Key="T" Type="Tabs">New tab</List><List Key="Ctrl+T" Type="Add-ons">Undo close tab</List><List Key="V" Type="JScript">var FV = GetFolderView(Ctrl, pt);
-if (FV) {
-    var hMenu = api.CreatePopupMenu(), hSubMenu;
-    var ContextMenu = FV.ViewMenu();
+    FV0.SelectItem(count - 1, SVSI_SELECT | SVSI_FOCUSED | SVSI_DESELECTOTHERS | SVSI_ENSUREVISIBLE);
+}</List><List Key="H" Type="Tabs">Back</List><List Key="Shift+H" Type="Tabs">Up</List><List Key="L" Type="Key">{Enter}</List><List Key="Shift+L" Type="Tabs">Forward</List><List Key="J" Type="JScript">const FV = GetFolderView(Ctrl, pt);
+api.SendMessage(FV.hwndList, WM_KEYDOWN, VK_DOWN, 0);</List><List Key="Shift+J" Type="JScript">const FV0 = FV;
+const n = FV0.GetFocusedItem;
+if (n &lt; 0 || !api.SendMessage(FV0.hwndList, LVM_GETITEMSTATE, n, LVIS_SELECTED)) {
+    if (n &gt;= 0) FV0.SelectItem(n, SVSI_SELECT);
+} else if (n + 1 &lt; FV0.ItemCount(SVGIO_ALLVIEW)) {
+    FV0.SelectItem(n + 1, SVSI_SELECT | SVSI_FOCUSED | SVSI_ENSUREVISIBLE);
+}</List><List Key="K" Type="JScript">const FV = GetFolderView(Ctrl, pt);
+api.SendMessage(FV.hwndList, WM_KEYDOWN, VK_UP, 0);</List><List Key="Shift+K" Type="JScript">const FV0 = FV;
+const n = FV0.GetFocusedItem;
+if (n &lt; 0 || !api.SendMessage(FV0.hwndList, LVM_GETITEMSTATE, n, LVIS_SELECTED)) {
+    if (n &gt;= 0) FV0.SelectItem(n, SVSI_SELECT);
+} else if (n - 1 &gt;= 0) {
+    FV0.SelectItem(n - 1, SVSI_SELECT | SVSI_FOCUSED | SVSI_ENSUREVISIBLE);
+}</List><List Key="R" Type="Context">rename</List><List Key="Shift+R" Type="Open in new tab">回收站</List><List Key="Shift+S" Type="JScript">const FV0 = FV;
+const currentDir = api.GetDisplayNameOf(FV0, SHGDN_FORPARSING);
+// const cmd = "wezterm start --cwd " + PathQuoteSpaces(currentDir);
+const cmd = "wt --startingDirectory " + PathQuoteSpaces(currentDir);
+api.CreateProcess(cmd, currentDir);</List><List Key="T" Type="Tabs">New tab</List><List Key="Ctrl+T" Type="Add-ons">Undo close tab</List><List Key="V" Type="JScript">const FV0 = GetFolderView(Ctrl, pt);
+if (FV0) {
+    const hMenu = api.CreatePopupMenu();
+    const ContextMenu = FV0.ViewMenu();
     if (ContextMenu) {
         ContextMenu.QueryContextMenu(hMenu, 0, 1, 0x7fff, CMF_DEFAULTONLY);
-        var mii = api.Memory("MENUITEMINFO");
+        const mii = api.Memory("MENUITEMINFO");
         mii.cbSize = mii.Size;
         mii.fMask = MIIM_SUBMENU;
-        for (var i = 0; i &lt; api.GetMenuItemCount(hMenu); i++) {
+        for (let i = 0; i &lt; api.GetMenuItemCount(hMenu); i++) {
             api.GetMenuItemInfo(hMenu, i, true, mii);
             if (mii.hSubMenu) {
-                hSubMenu = mii.hSubMenu;
+                const hSubMenu = mii.hSubMenu;
                 mii.fMask = MIIM_FTYPE | MIIM_STATE;
-                for (var j = 0; j &lt; api.GetMenuItemCount(hSubMenu); j++) {
+                for (let j = 0; j &lt; api.GetMenuItemCount(hSubMenu); j++) {
                     api.GetMenuItemInfo(hSubMenu, j, true, mii);
-                    if (mii.fState &amp; MFS_CHECKED &amp;&amp; mii.fType &amp; MFT_RADIOCHECK) {
+                    if ((mii.fState &amp; MFS_CHECKED) &amp;&amp; (mii.fType &amp; MFT_RADIOCHECK)) {
                         mii.fMask = MIIM_ID;
                         api.GetMenuItemInfo(hSubMenu, j + 1, true, mii);
                         if (mii.wID &lt;= 0) {
                             api.GetMenuItemInfo(hSubMenu, 0, true, mii);
                         }
-                        ContextMenu.InvokeCommand(0, te.hwnd, mii.wID - 1, null, null, SW_SHOWNORMAL, 0, 0);
+                        if (mii.wID &gt; 0) {
+                            ContextMenu.InvokeCommand(0, te.hwnd, mii.wID - 1, null, null, SW_SHOWNORMAL, 0, 0);
+                        }
                         break;
                     }
                 }
@@ -134,29 +125,30 @@ if (FV) {
         }
         api.DestroyMenu(hMenu);
     }
-}</List><List Key="Shift+V" Type="JScript">var FV = GetFolderView(Ctrl, pt);
-if (FV) {
-    var hMenu = api.CreatePopupMenu(), hSubMenu;
-    var ContextMenu = FV.ViewMenu();
+}</List><List Key="Shift+V" Type="JScript">const FV0 = GetFolderView(Ctrl, pt);
+if (FV0) {
+    const hMenu = api.CreatePopupMenu();
+    const ContextMenu = FV0.ViewMenu();
     if (ContextMenu) {
         ContextMenu.QueryContextMenu(hMenu, 0, 1, 0x7fff, CMF_DEFAULTONLY);
-        var mii = api.Memory("MENUITEMINFO");
+        const mii = api.Memory("MENUITEMINFO");
         mii.cbSize = mii.Size;
         mii.fMask = MIIM_SUBMENU;
-        for (var i = 0; i &lt; api.GetMenuItemCount(hMenu); i++) {
+        let wID = 0;
+        for (let i = 0; i &lt; api.GetMenuItemCount(hMenu); i++) {
             api.GetMenuItemInfo(hMenu, i, true, mii);
             if (mii.hSubMenu) {
-                hSubMenu = mii.hSubMenu;
+                const hSubMenu = mii.hSubMenu;
                 mii.fMask = MIIM_FTYPE | MIIM_STATE;
-                for (var j = 0; j &lt; api.GetMenuItemCount(hSubMenu); j++) {
+                for (let j = 0; j &lt; api.GetMenuItemCount(hSubMenu); j++) {
                     api.GetMenuItemInfo(hSubMenu, j, true, mii);
-                    if (mii.fState &amp; MFS_CHECKED &amp;&amp; mii.fType &amp; MFT_RADIOCHECK) {
+                    if ((mii.fState &amp; MFS_CHECKED) &amp;&amp; (mii.fType &amp; MFT_RADIOCHECK)) {
                         mii.fMask = MIIM_ID;
                         if (j) {
                             api.GetMenuItemInfo(hSubMenu, j - 1, true, mii);
                         } else {
                             mii.fMask = MIIM_ID | MIIM_FTYPE;
-                            for (var k = 0; k &lt; api.GetMenuItemCount(hSubMenu); k++) {
+                            for (let k = 0; k &lt; api.GetMenuItemCount(hSubMenu); k++) {
                                 api.GetMenuItemInfo(hSubMenu, k, true, mii);
                                 if (mii.fType &amp; MFT_SEPARATOR) {
                                     mii.wID = wID;
@@ -176,12 +168,18 @@ if (FV) {
         }
         api.DestroyMenu(hMenu);
     }
-}</List><List Key="Y" Type="JScript">clipboardData.setData("text", (FV.FocusedItem || FV.FolderItem).Name);</List><List Key="Shift+Y" Type="JScript">clipboardData.setData("text", (FV.FocusedItem || FV.FolderItem).Path.replace(/\\/g, "/"));</List><List Key="Ctrl+Y" Type="Tools">Copy full path</List><List Key="Z" Type="Context">SevenZipCompress</List><List Key="Shift+Z" Type="Context">PeaZip.ext2smart</List><List Key="$33" Type="JScript">var TC = te.Ctrl(CTRL_TC);
+}</List><List Key="Y" Type="JScript">const item = FV.FocusedItem || FV.FolderItem;
+if (item) {
+    clipboardData.setData("text", item.Name);
+}</List><List Key="Shift+Y" Type="JScript">const item = FV.FocusedItem || FV.FolderItem;
+if (item) {
+    clipboardData.setData("text", item.Path.replace(/\\/g, "/"));
+}</List><List Key="Ctrl+Y" Type="Tools">Copy full path</List><List Key="Z" Type="Context">SevenZipCompress</List><List Key="Shift+Z" Type="Context">PeaZip.ext2smart</List><List Key="$33" Type="JScript">const TC = te.Ctrl(CTRL_TC);
 if (TC &amp;&amp; TC.SelectedIndex &gt; 0) {
     TC.Move(TC.SelectedIndex, TC.SelectedIndex - 1);
     return S_OK;
 }
-return S_FALSE;</List><List Key="$34" Type="JScript">var TC = te.Ctrl(CTRL_TC);
+return S_FALSE;</List><List Key="$34" Type="JScript">const TC = te.Ctrl(CTRL_TC);
 if (TC &amp;&amp; TC.SelectedIndex &lt; TC.Count - 1) {
     TC.Move(TC.SelectedIndex, TC.SelectedIndex + 1);
     return S_OK;

@@ -1,25 +1,68 @@
-<TablacusExplorer><mouse Enabled="1" Level="2"/><key Enabled="1" Level="2" Set="1"/><addressbar Enabled="1" Level="2"/><filterbar Enabled="1" Level="2" Set="1" Key="Ctrl+E" KeyOn="All" KeyExec="1" MenuPos="-1" RE="1" Location="ToolBar2Right"/><back Enabled="1" Level="2"/><forward Enabled="1" Level="2"/><up Enabled="1" Level="2"/><treeview Enabled="1" Level="2" Set="1" MenuPos="-1" List="1" Location="ToolBar2Left" Collapse="1" Depth="1"/><toolbar Enabled="1" Level="2"/><mainmenu Enabled="1" Level="2"/><titlebar Enabled="1" Level="2"/><tabplus Enabled="1" Level="2"/><multiprocess Enabled="1" Level="2"/><remember Enabled="0" Level="2"/><undoclosetab Enabled="3" Level="2"/><aboutblank Enabled="1" Level="2"/><segoeicons Enabled="1" Level="2"/><download Enabled="0" Level="2"/><extract Enabled="0" Level="2"/><addonsupdater Enabled="1" Level="2"/><countbar Enabled="1" Level="2"/><darkmode Enabled="1" Level="2"/><foldersettings Enabled="1" Level="2"/><font Enabled="1" Level="2" Set="1" Size="16" CharSet="134" Weight="400"/><preview Enabled="1" Level="2" Set="1" Align="Right"/><rememberselection Enabled="1" Level="2"/><shellexecutehook Enabled="0" Level="2" Set="1"/><sizestatus Enabled="1" Level="2"/><showhash Enabled="1" Level="2" Set="1" MouseOn="List" KeyOn="List" MenuPos="1" Menu="Context" MenuExec="1"/><startup Enabled="1" Level="2" Set="1" Type="JavaScript">// press enter to apply filter
+<TablacusExplorer><mouse Enabled="0" Level="2" Set="1"/><key Enabled="1" Level="2" Set="1"/><addressbar Enabled="1" Level="2"/><filterbar Enabled="1" Level="2" Set="1" Key="Ctrl+E" KeyOn="All" KeyExec="1" MenuPos="-1" RE="1" Location="ToolBar2Right"/><back Enabled="1" Level="2"/><forward Enabled="1" Level="2"/><up Enabled="1" Level="2"/><treeview Enabled="1" Level="2" Set="1" MenuPos="-1" List="1" Location="ToolBar2Left" Collapse="1" Depth="1"/><toolbar Enabled="1" Level="2"/><mainmenu Enabled="1" Level="2"/><titlebar Enabled="1" Level="2"/><tabplus Enabled="1" Level="2"/><multiprocess Enabled="0" Level="2"/><remember Enabled="0" Level="2"/><undoclosetab Enabled="3" Level="2"/><aboutblank Enabled="1" Level="2"/><segoeicons Enabled="1" Level="2"/><download Enabled="0" Level="2"/><extract Enabled="0" Level="2"/><addonsupdater Enabled="1" Level="2"/><countbar Enabled="1" Level="2"/><darkmode Enabled="1" Level="2"/><foldersettings Enabled="1" Level="2"/><font Enabled="1" Level="2" Set="1" Size="16" CharSet="134" Weight="400"/><preview Enabled="1" Level="2" Set="1" Align="Right"/><rememberselection Enabled="1" Level="2"/><shellexecutehook Enabled="0" Level="2" Set="1"/><sizestatus Enabled="1" Level="2"/><showhash Enabled="1" Level="2" Set="1" MouseOn="List" KeyOn="List" MenuPos="1" Menu="Context" MenuExec="1"/><startup Enabled="1" Level="2" Set="1" Type="JavaScript">// press enter to apply filter
 // press esc to clear the filter and exit.
-Addons.FilterBar.KeyUp = function (ev) {
-    if (ev.isComposing || !window.chrome) {
-        return;
-    }
-    const k = ev.keyCode;
-    if (k == VK_UP || k == VK_DOWN || k == VK_RETURN) {
-        (async function () {
-            const FV = await GetFolderView();
-            if (FV) {
-                FV.Focus();
+(function () {
+    function install() {
+        if (!window.Addons || !Addons.FilterBar) {
+            return;
+        }
+        Addons.FilterBar.KeyUp = function (ev) {
+            if (ev.isComposing || !window.chrome) {
+                return;
             }
-        })();
-        return false;
-    } else if (k == VK_ESCAPE) {
-        document.F.filter.value = "";
-        (async function () {
-            const FV = await GetFolderView();
-            if (FV) {
-                FV.Focus();
+            const k = ev.keyCode;
+            if (k !== VK_UP &amp;&amp; k !== VK_DOWN &amp;&amp; k !== VK_RETURN &amp;&amp; k !== VK_ESCAPE) {
+                return;
             }
-        })();
+
+            clearTimeout(Addons.FilterBar.tid);
+
+            const el = document.activeElement;
+            if (el &amp;&amp; el.blur) {
+                el.blur();
+            }
+
+            let FV = null;
+            (async function () {
+                try {
+                    FV = await GetFolderView();
+                    if (!FV) {
+                        return;
+                    }
+                    if (k === VK_ESCAPE) {
+                        if (document.F &amp;&amp; document.F.filter) {
+                            document.F.filter.value = "";
+                            if (Addons.FilterBar.ShowButton) {
+                                Addons.FilterBar.ShowButton();
+                            }
+                        }
+                        if (await IsSearchPath(FV)) {
+                            CancelFilterView(FV);
+                        } else {
+                            SetFilterView(FV);
+                        }
+                    }
+                    FV.Focus();
+                } catch (e) {
+                    if (document.F &amp;&amp; document.F.filter) {
+                        document.F.filter.value = "";
+                        if (Addons.FilterBar.ShowButton) {
+                            Addons.FilterBar.ShowButton();
+                        }
+                        document.F.filter.blur();
+                    }
+                    if (FV) {
+                        FV.Focus();
+                    }
+                }
+            })();
+
+            return false;
+        };
     }
-};</startup><tabposition Enabled="3" Level="2" Set="1" Close="3"/></TablacusExplorer>
+
+    if (window.Addons &amp;&amp; Addons.FilterBar) {
+        install();
+    } else {
+        AddEvent("Layout", install);
+    }
+})();</startup><tabposition Enabled="3" Level="2" Set="1" Close="3"/></TablacusExplorer>
