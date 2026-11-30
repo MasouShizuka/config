@@ -1,53 +1,69 @@
 ﻿<TablacusExplorer><All Key="$3f,Ctrl+R" Type="Tabs">Refresh</All><All Key="$57" Type="JavaScript">ToggleFullscreen();</All><All Key="$200f,Ctrl+L" Type="Tabs">Next tab</All><All Key="$300f,Ctrl+H" Type="Tabs">Previous tab</All><List Key="$e" Type="Tabs">Up</List><List Key="Ctrl+W" Type="Tabs">Close tab</List><List Key="$2b" Type="JScript">FV.SelectItem(null, SVSI_DESELECTOTHERS);</List><List Key="$35" Type="Add-ons">Filter Bar</List><List Key="A" Type="Background">.txt</List><List Key="Shift+A" Type="Background">NewFolder</List><List Key="Ctrl+Shift+A" Type="Edit">反向选择(&amp;I)</List><List Key="C" Type="Context">copy</List><List Key="X" Type="Context">cut</List><List Key="P" Type="Background">paste</List><List Key="D" Type="JScript">const FV0 = FV;
+if (!FV0) return;
 const Items = FV0.Items(SVGIO_SELECTION | SVGIO_FLAG_VIEWORDER);
 if (Items.Count) {
     const selected = {};
+    const hwnd = FV0.hwndList;
     let i = -1;
     let first = -1;
-    while ((i = api.SendMessage(FV0.hwndList, LVM_GETNEXTITEM, i, LVIS_SELECTED)) &gt;= 0) {
+    while (hwnd &amp;&amp; (i = api.SendMessage(hwnd, LVM_GETNEXTITEM, i, LVNI_SELECTED)) &gt;= 0) {
+        if (selected[i]) {
+            first = -1;
+            break;
+        }
         selected[i] = true;
         if (first &lt; 0) first = i;
     }
-    let focusIndex = -1;
-    if (first &gt; 0) {
-        focusIndex = first - 1;
-    } else {
-        const count = FV0.ItemCount(SVGIO_ALLVIEW);
-        for (let j = 1; j &lt; count; ++j) {
-            if (!selected[j]) {
-                focusIndex = j;
-                break;
+    if (first &gt;= 0) {
+        let focusIndex = -1;
+        if (first &gt; 0 &amp;&amp; !selected[first - 1]) {
+            focusIndex = first - 1;
+        } else {
+            const count = FV0.ItemCount(SVGIO_ALLVIEW);
+            for (let j = 1; j &lt; count; ++j) {
+                if (!selected[j]) {
+                    focusIndex = j;
+                    break;
+                }
             }
         }
-    }
-    if (focusIndex &gt;= 0) {
-        FV0.SelectItem(focusIndex, SVSI_SELECT | SVSI_FOCUSED | SVSI_ENSUREVISIBLE | SVSI_DESELECTOTHERS);
+        if (focusIndex &gt;= 0) {
+            FV0.SelectItem(focusIndex, SVSI_SELECT | SVSI_FOCUSED | SVSI_ENSUREVISIBLE | SVSI_DESELECTOTHERS);
+        }
     }
     InvokeCommand(Items, 0, te.hwnd, "delete", null, null, SW_SHOWNORMAL, 0, 0, FV0, CMF_DEFAULTONLY);
 }</List><List Key="S" Type="JScript">const FV0 = FV;
+if (!FV0) return;
 const Items = FV0.Items(SVGIO_SELECTION | SVGIO_FLAG_VIEWORDER);
 if (Items.Count) {
     const selected = {};
+    const hwnd = FV0.hwndList;
     let i = -1;
     let first = -1;
-    while ((i = api.SendMessage(FV0.hwndList, LVM_GETNEXTITEM, i, LVIS_SELECTED)) &gt;= 0) {
+    while (hwnd &amp;&amp; (i = api.SendMessage(hwnd, LVM_GETNEXTITEM, i, LVNI_SELECTED)) &gt;= 0) {
+        if (selected[i]) {
+            first = -1;
+            break;
+        }
         selected[i] = true;
         if (first &lt; 0) first = i;
     }
-    let focusIndex = -1;
-    if (first &gt; 0) {
-        focusIndex = first - 1;
-    } else {
-        const count = FV0.ItemCount(SVGIO_ALLVIEW);
-        for (let j = 1; j &lt; count; ++j) {
-            if (!selected[j]) {
-                focusIndex = j;
-                break;
+    if (first &gt;= 0) {
+        let focusIndex = -1;
+        if (first &gt; 0 &amp;&amp; !selected[first - 1]) {
+            focusIndex = first - 1;
+        } else {
+            const count = FV0.ItemCount(SVGIO_ALLVIEW);
+            for (let j = 1; j &lt; count; ++j) {
+                if (!selected[j]) {
+                    focusIndex = j;
+                    break;
+                }
             }
         }
-    }
-    if (focusIndex &gt;= 0) {
-        FV0.SelectItem(focusIndex, SVSI_SELECT | SVSI_FOCUSED | SVSI_ENSUREVISIBLE | SVSI_DESELECTOTHERS);
+        if (focusIndex &gt;= 0) {
+            FV0.SelectItem(focusIndex, SVSI_SELECT | SVSI_FOCUSED | SVSI_ENSUREVISIBLE | SVSI_DESELECTOTHERS);
+        }
     }
     InvokeCommand(Items, 0, te.hwnd, "undelete", null, null, SW_SHOWNORMAL, 0, 0, FV0, CMF_DEFAULTONLY);
 }</List><List Key="E" Type="JScript">const FV0 = FV;
@@ -74,20 +90,150 @@ if (FV0.ItemCount(SVGIO_ALLVIEW) &gt; 0) {
 const count = FV0.ItemCount(SVGIO_ALLVIEW);
 if (count &gt; 0) {
     FV0.SelectItem(count - 1, SVSI_SELECT | SVSI_FOCUSED | SVSI_DESELECTOTHERS | SVSI_ENSUREVISIBLE);
-}</List><List Key="H" Type="Tabs">Back</List><List Key="Shift+H" Type="Tabs">Up</List><List Key="L" Type="Key">{Enter}</List><List Key="Shift+L" Type="Tabs">Forward</List><List Key="J" Type="JScript">const FV = GetFolderView(Ctrl, pt);
-api.SendMessage(FV.hwndList, WM_KEYDOWN, VK_DOWN, 0);</List><List Key="Shift+J" Type="JScript">const FV0 = FV;
+}</List><List Key="H" Type="Tabs">Back</List><List Key="Shift+H" Type="Tabs">Up</List><List Key="L" Type="Key">{Enter}</List><List Key="Shift+L" Type="Tabs">Forward</List><List Key="J" Type="JScript">const FV0 = GetFolderView(Ctrl, pt);
+if (!FV0 || !FV0.hwndList) return;
+const hwnd = FV0.hwndList;
+const isLV = api.GetClassName(hwnd) === WC_LISTVIEW;
+const count = isLV ? api.SendMessage(hwnd, LVM_GETITEMCOUNT, 0, 0)
+                   : FV0.ItemCount(SVGIO_ALLVIEW);
+if (!count) return;
 const n = FV0.GetFocusedItem;
-if (n &lt; 0 || !api.SendMessage(FV0.hwndList, LVM_GETITEMSTATE, n, LVIS_SELECTED)) {
-    if (n &gt;= 0) FV0.SelectItem(n, SVSI_SELECT);
-} else if (n + 1 &lt; FV0.ItemCount(SVGIO_ALLVIEW)) {
-    FV0.SelectItem(n + 1, SVSI_SELECT | SVSI_FOCUSED | SVSI_ENSUREVISIBLE);
-}</List><List Key="K" Type="JScript">const FV = GetFolderView(Ctrl, pt);
-api.SendMessage(FV.hwndList, WM_KEYDOWN, VK_UP, 0);</List><List Key="Shift+K" Type="JScript">const FV0 = FV;
+const index = n &lt; 0 ? 0 : Math.min(n + 1, count - 1);
+if (n &gt;= 0 &amp;&amp; index === n) return;
+
+if (n &gt;= 0 &amp;&amp; index &gt; 0) FV0.SelectItem(index - 1, SVSI_DESELECT);
+
+FV0.SelectItem(index, SVSI_SELECT | SVSI_FOCUSED | (isLV ? 0 : SVSI_ENSUREVISIBLE));
+
+if (isLV) {
+    const rc = api.Memory("RECT");
+    rc.left = 0;
+    const client = api.Memory("RECT");
+    api.GetClientRect(hwnd, client);
+    if (api.SendMessage(hwnd, LVM_GETITEMRECT, index, rc)) {
+        const rowH = Math.max(1, rc.bottom - rc.top);
+        if (rc.top &gt;= client.bottom - 2 * rowH) {
+            const dy = rc.top - rowH;
+            if (dy &gt; 0) api.SendMessage(hwnd, LVM_SCROLL, 0, dy);
+            const rc2 = api.Memory("RECT");
+            rc2.left = 0;
+            api.SendMessage(hwnd, LVM_GETITEMRECT, index, rc2);
+            if (rc2.top &lt; client.top || rc2.bottom &gt; client.bottom) {
+                FV0.SelectItem(index, SVSI_SELECT | SVSI_FOCUSED | SVSI_ENSUREVISIBLE);
+            }
+        }
+    }
+}</List><List Key="Shift+J" Type="JScript">const FV0 = GetFolderView(Ctrl, pt);
+if (!FV0 || !FV0.hwndList) return;
+const hwnd = FV0.hwndList;
+const isLV = api.GetClassName(hwnd) === WC_LISTVIEW;
+const count = isLV ? api.SendMessage(hwnd, LVM_GETITEMCOUNT, 0, 0)
+                   : FV0.ItemCount(SVGIO_ALLVIEW);
+if (!count) return;
 const n = FV0.GetFocusedItem;
-if (n &lt; 0 || !api.SendMessage(FV0.hwndList, LVM_GETITEMSTATE, n, LVIS_SELECTED)) {
-    if (n &gt;= 0) FV0.SelectItem(n, SVSI_SELECT);
-} else if (n - 1 &gt;= 0) {
-    FV0.SelectItem(n - 1, SVSI_SELECT | SVSI_FOCUSED | SVSI_ENSUREVISIBLE);
+if (n &lt; 0) {
+    FV0.SelectItem(0, SVSI_SELECT | SVSI_FOCUSED | SVSI_ENSUREVISIBLE);
+    return;
+}
+if (!api.SendMessage(hwnd, LVM_GETITEMSTATE, n, LVIS_SELECTED)) {
+    FV0.SelectItem(n, SVSI_SELECT);
+    return;
+}
+const index = Math.min(n + 1, count - 1);
+if (index === n) return;
+
+FV0.SelectItem(index, SVSI_SELECT | SVSI_FOCUSED | (isLV ? 0 : SVSI_ENSUREVISIBLE));
+
+if (isLV) {
+    const rc = api.Memory("RECT");
+    rc.left = 0;                              // LVIR_BOUNDS
+    const client = api.Memory("RECT");
+    api.GetClientRect(hwnd, client);
+    if (api.SendMessage(hwnd, LVM_GETITEMRECT, index, rc)) {
+        const rowH = Math.max(1, rc.bottom - rc.top);
+        if (rc.top &gt;= client.bottom - 2 * rowH) {
+            const dy = rc.top - rowH;
+            if (dy &gt; 0) api.SendMessage(hwnd, LVM_SCROLL, 0, dy);
+            const rc2 = api.Memory("RECT");
+            rc2.left = 0;
+            api.SendMessage(hwnd, LVM_GETITEMRECT, index, rc2);
+            if (rc2.top &lt; client.top || rc2.bottom &gt; client.bottom) {
+                FV0.SelectItem(index, SVSI_SELECT | SVSI_FOCUSED | SVSI_ENSUREVISIBLE);
+            }
+        }
+    }
+}</List><List Key="K" Type="JScript">const FV0 = GetFolderView(Ctrl, pt);
+if (!FV0 || !FV0.hwndList) return;
+const hwnd = FV0.hwndList;
+const isLV = api.GetClassName(hwnd) === WC_LISTVIEW;
+const count = isLV ? api.SendMessage(hwnd, LVM_GETITEMCOUNT, 0, 0)
+                   : FV0.ItemCount(SVGIO_ALLVIEW);
+if (!count) return;
+const n = FV0.GetFocusedItem;
+const index = n &lt; 0 ? 0 : Math.max(n - 1, 0);
+if (n &gt;= 0 &amp;&amp; index === n) return;
+
+if (n &gt;= 0 &amp;&amp; index + 1 &lt; count) FV0.SelectItem(index + 1, SVSI_DESELECT);
+
+FV0.SelectItem(index, SVSI_SELECT | SVSI_FOCUSED | (isLV ? 0 : SVSI_ENSUREVISIBLE));
+
+if (isLV) {
+    const rc = api.Memory("RECT");
+    rc.left = 0;
+    const client = api.Memory("RECT");
+    api.GetClientRect(hwnd, client);
+    if (api.SendMessage(hwnd, LVM_GETITEMRECT, index, rc)) {
+        const rowH = Math.max(1, rc.bottom - rc.top);
+        if (rc.top &lt; client.top + 2 * rowH) {
+            const dy = rc.top - (client.bottom - 2 * rowH);
+            if (dy &lt; 0) api.SendMessage(hwnd, LVM_SCROLL, 0, dy);
+            const rc2 = api.Memory("RECT");
+            rc2.left = 0;
+            api.SendMessage(hwnd, LVM_GETITEMRECT, index, rc2);
+            if (rc2.top &lt; client.top || rc2.bottom &gt; client.bottom) {
+                FV0.SelectItem(index, SVSI_SELECT | SVSI_FOCUSED | SVSI_ENSUREVISIBLE);
+            }
+        }
+    }
+}</List><List Key="Shift+K" Type="JScript">const FV0 = GetFolderView(Ctrl, pt);
+if (!FV0 || !FV0.hwndList) return;
+const hwnd = FV0.hwndList;
+const isLV = api.GetClassName(hwnd) === WC_LISTVIEW;
+const count = isLV ? api.SendMessage(hwnd, LVM_GETITEMCOUNT, 0, 0)
+                   : FV0.ItemCount(SVGIO_ALLVIEW);
+if (!count) return;
+const n = FV0.GetFocusedItem;
+if (n &lt; 0) {
+    FV0.SelectItem(0, SVSI_SELECT | SVSI_FOCUSED | SVSI_ENSUREVISIBLE);
+    return;
+}
+if (!api.SendMessage(hwnd, LVM_GETITEMSTATE, n, LVIS_SELECTED)) {
+    FV0.SelectItem(n, SVSI_SELECT);
+    return;
+}
+const index = Math.max(n - 1, 0);
+if (index === n) return;
+
+FV0.SelectItem(index, SVSI_SELECT | SVSI_FOCUSED | (isLV ? 0 : SVSI_ENSUREVISIBLE));
+
+if (isLV) {
+    const rc = api.Memory("RECT");
+    rc.left = 0;                              // LVIR_BOUNDS
+    const client = api.Memory("RECT");
+    api.GetClientRect(hwnd, client);
+    if (api.SendMessage(hwnd, LVM_GETITEMRECT, index, rc)) {
+        const rowH = Math.max(1, rc.bottom - rc.top);
+        if (rc.top &lt; client.top + 2 * rowH) {
+            const dy = rc.top - (client.bottom - 2 * rowH);
+            if (dy &lt; 0) api.SendMessage(hwnd, LVM_SCROLL, 0, dy);
+            const rc2 = api.Memory("RECT");
+            rc2.left = 0;
+            api.SendMessage(hwnd, LVM_GETITEMRECT, index, rc2);
+            if (rc2.top &lt; client.top || rc2.bottom &gt; client.bottom) {
+                FV0.SelectItem(index, SVSI_SELECT | SVSI_FOCUSED | SVSI_ENSUREVISIBLE);
+            }
+        }
+    }
 }</List><List Key="R" Type="Context">rename</List><List Key="Shift+R" Type="Open in new tab">回收站</List><List Key="Shift+S" Type="JScript">const FV0 = FV;
 const currentDir = api.GetDisplayNameOf(FV0, SHGDN_FORPARSING);
 // const cmd = "wezterm start --cwd " + PathQuoteSpaces(currentDir);
